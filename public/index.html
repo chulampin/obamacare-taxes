@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Obamacare  Taxes Gratis</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 18px; }
+    label { display:block; margin-top: 12px; font-weight: 600; }
+    input { width: 100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 10px; }
+    button { margin-top: 16px; padding: 12px 14px; border: 0; border-radius: 10px; cursor: pointer; width: 100%; }
+    .ok { padding: 12px; border-radius: 10px; margin-top: 14px; border: 1px solid #cfe8cf; background: #f2fbf2; }
+    .no { padding: 12px; border-radius: 10px; margin-top: 14px; border: 1px solid #f0d0d0; background: #fff4f4; }
+    a.wpp { display:inline-block; margin-top:10px; padding: 12px 14px; border:1px solid #ccc; border-radius:10px; text-decoration:none; }
+    small { color:#666; display:block; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <h1>Si tienes Obamacare, calificas para Taxes Gratis</h1>
+
+  <div class="card">
+    <form id="leadForm">
+      <label>Nombre completo</label>
+      <input name="fullName" placeholder="Ej: Juan Pérez" required />
+
+      <label>Teléfono</label>
+      <input name="phone" placeholder="Ej: 786-000-0000" required />
+
+      <label style="font-weight:700; margin-top:16px;">
+        <input type="checkbox" name="hasObamacare" style="width:auto; margin-right:8px;" />
+        Sí, tengo Obamacare / ACA / Marketplace
+      </label>
+
+      <button type="submit">Verificar</button>
+      <div id="result"></div>
+
+      <small>*Regla simple: Taxes gratis solo si tienes Obamacare.</small>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById("leadForm");
+    const result = document.getElementById("result");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      result.innerHTML = "";
+
+      const data = Object.fromEntries(new FormData(form).entries());
+      data.hasObamacare = !!data.hasObamacare;
+
+      const resp = await fetch("/api/lead", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+
+      const json = await resp.json();
+
+      if (json.qualifiesFreeTaxes) {
+        result.innerHTML = `
+          <div class="ok">
+            ${json.message}<br/>
+            <a class="wpp" href="${json.whatsappLink}" target="_blank" rel="noreferrer">
+               Escríbeme por WhatsApp
+            </a>
+          </div>`;
+      } else {
+        result.innerHTML = `<div class="no">${json.message}</div>`;
+      }
+
+      form.reset();
+    });
+  </script>
+</body>
+</html>
